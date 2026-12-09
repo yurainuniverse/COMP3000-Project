@@ -7,6 +7,8 @@ from PyQt6.QtGui import QPixmap
 class DesktopPet(QWidget):
     def __init__(self):
         super().__init__()
+
+        self.drag_position=None
         self.set_upwindow()
         self.set_upimage()
         
@@ -50,8 +52,28 @@ class DesktopPet(QWidget):
         self.pet_label.resize(pixmap.size())
 
         self.setFixedSize(pixmap.size())
+        self.pet_label.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+
+
+    def mousePressEvent(self, event):
+        
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.drag_position = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
+            event.accept()
 
 
 
+    def mouseMoveEvent(self, event):
+        if event.buttons() == Qt.MouseButton.LeftButton and self.drag_position is not None:
+            self.move(event.globalPosition().toPoint() - self.drag_position)
+            event.accept()
 
 
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.drag_position = None
+            event.accept()
+
+
+
+    
