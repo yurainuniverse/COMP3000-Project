@@ -1,31 +1,55 @@
-from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QLabel, QWidget
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QPainter, QColor
+from pathlib import Path
+from PyQt6.QtGui import QPixmap
+
 
 class DesktopPet(QWidget):
     def __init__(self):
         super().__init__()
         self.set_upwindow()
+        self.set_upimage()
         
     def set_upwindow(self):
         
         
         self.setWindowTitle("AI Desktop Pet")
 
-        self.resize(700, 700)
+        self.resize(300, 300)
 
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint|Qt.WindowType.WindowStaysOnTopHint|Qt.WindowType.Tool)  
 
 
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
 
-    def paintEvent(self,event):
 
-        painter = QPainter(self)
 
-        painter.fillRect(self.rect(), QColor(100, 150, 255, 150))
 
-        painter.end()
+    def set_upimage(self):
+
+
+        image_path=Path(__file__).resolve().parent.parent/"assets"/"pet"/"idle.png"
+
+
+        pixmap=QPixmap(str(image_path))
+
+
+        if pixmap.isNull():
+            raise RuntimeError("Failed to load image")
+
+        pixmap=pixmap.scaled(
+             300,300,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation
+        )
+
+
+
+        self.pet_label=QLabel(self)
+
+        self.pet_label.setPixmap(pixmap)
+
+        self.pet_label.resize(pixmap.size())
+
+        self.setFixedSize(pixmap.size())
 
 
 
